@@ -136,7 +136,7 @@ Development checklist:
 
 ## More Examples
 
-See `examples/context-files.md` for detailed examples of all file types.
+See `AGENTS.md` for a complete guide on using custom agents with recommended workflows.
 
 ---
 
