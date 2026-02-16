@@ -140,6 +140,135 @@ See `AGENTS.md` for a complete guide on using custom agents with recommended wor
 
 ---
 
+## Working with Custom Agents
+
+Kiro CLI supports custom agents - specialized AI assistants for different tasks.
+
+### Creating Agents
+
+```bash
+# Create a new agent
+kiro-cli agent create backend-dev
+
+# Create agent in project directory
+kiro-cli agent create cli-dev --directory .kiro/agents
+
+# Create from existing agent
+kiro-cli agent create my-agent --from backend-dev
+```
+
+### Example: Backend Developer Agent
+
+Create `.kiro/agents/backend-dev.json`:
+```json
+{
+  "name": "backend-dev",
+  "description": "Backend developer specializing in networking",
+  "instructions": "Expert in Python networking, socket programming, and file I/O. Focus on performance and error handling.",
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://spec.md"
+  ],
+  "tools": ["code", "fs_read", "fs_write", "execute_bash"]
+}
+```
+
+### Example: CLI Developer Agent
+
+Create `.kiro/agents/cli-dev.json`:
+```json
+{
+  "name": "cli-dev",
+  "description": "CLI developer specializing in user experience",
+  "instructions": "Expert in Click framework and command-line interfaces. Focus on clear help text and user-friendly error messages.",
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://spec.md"
+  ],
+  "tools": ["code", "fs_read", "fs_write", "execute_bash"]
+}
+```
+
+### Using Agents
+
+**Start chat with specific agent**:
+```bash
+kiro-cli chat --agent backend-dev
+```
+
+**List available agents**:
+```bash
+kiro-cli agent list
+```
+
+**Swap agents during chat**:
+```
+You: "Implement the Peer class"
+Backend-Dev: [Creates src/peer.py]
+
+You: "/agent swap cli-dev"
+CLI-Dev: Ready to help with CLI!
+
+You: "Create the CLI commands"
+CLI-Dev: [Creates src/cli.py]
+```
+
+**Set default agent**:
+```bash
+kiro-cli agent set-default backend-dev
+```
+
+### Recommended Workflow
+
+**Phase 1: Backend Development**
+```bash
+kiro-cli chat --agent backend-dev
+```
+```
+You: "Implement the Peer class from spec.md"
+You: "Create the UDP discovery service"
+You: "Add the TCP file transfer service"
+```
+
+**Phase 2: CLI Development**
+```bash
+# In same session, swap agents
+> /agent swap cli-dev
+```
+```
+You: "Create CLI commands (start, list, download)"
+You: "Add progress bars for downloads"
+You: "Add colorized output"
+```
+
+**Phase 3: Integration**
+```bash
+# Swap to default agent
+> /agent swap
+```
+```
+You: "Integrate CLI with backend services"
+You: "Run the application and test"
+```
+
+### Agent Management Commands
+
+**In chat session**:
+- `/agent list` - Show all agents
+- `/agent swap <name>` - Switch to different agent
+- `/agent create <name>` - Create new agent
+- `/agent edit <name>` - Edit agent config
+
+**From command line**:
+```bash
+kiro-cli agent list
+kiro-cli agent create <name>
+kiro-cli agent edit <name>
+kiro-cli agent set-default <name>
+```
+
+---
+
 ## References
 
 [1] Steering - Kiro CLI Documentation - https://kiro.dev/docs/cli/steering/
