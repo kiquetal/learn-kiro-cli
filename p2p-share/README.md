@@ -11,9 +11,190 @@ Kiro CLI is an AI-powered development assistant that:
 - Maintains context across conversations
 - Delegates complex tasks to specialized subagents
 
-## Essential Files for Kiro CLI Projects
+## The .kiro/steering/ Directory
 
-### 1. **spec.md** - Technical Specification
+**Steering** is Kiro's persistent knowledge system. Files in `.kiro/steering/` are automatically loaded in every chat session, so you never have to repeat your project conventions.
+
+### Two Scopes:
+
+**Workspace Steering** - `.kiro/steering/` in your project root
+- Applies only to this project
+- Project-specific patterns and standards
+
+**Global Steering** - `~/.kiro/steering/` in your home directory  
+- Applies to ALL your projects
+- Personal conventions and preferences
+- Team-wide standards (via MDM or shared repos)
+
+**Priority**: Workspace steering overrides global steering when there's a conflict.
+
+---
+
+## Essential Steering Files
+
+### Foundational Files (Auto-loaded)
+
+### 1. **product.md** - Product Overview
+Defines your product's purpose and goals:
+```markdown
+# Product Overview
+
+## Purpose
+P2P file sharing for developers who need quick transfers without cloud services.
+
+## Target Users
+- Developers working on local networks
+- Teams sharing large files internally
+- Users who prioritize privacy
+
+## Key Features
+- Auto-discovery on LAN
+- Direct peer-to-peer transfers
+- No central server required
+
+## Business Goals
+- Zero infrastructure costs
+- Maximum privacy
+- Simple user experience
+```
+
+### 2. **tech.md** - Technology Stack
+Documents your chosen technologies:
+```markdown
+# Technology Stack
+
+## Language
+- Python 3.9+
+
+## Core Libraries
+- socket (stdlib) - Networking
+- json (stdlib) - Serialization
+- click - CLI framework
+- threading (stdlib) - Concurrency
+
+## Development Tools
+- pytest - Testing
+- black - Code formatting
+- mypy - Type checking
+
+## Constraints
+- Stdlib preferred over external deps
+- No GUI frameworks
+- Local network only (no NAT traversal)
+```
+
+### 3. **structure.md** - Project Structure
+Outlines file organization and conventions:
+```markdown
+# Project Structure
+
+## Directory Layout
+```
+p2p-share/
+├── .kiro/steering/     # Kiro context files
+├── src/
+│   ├── peer.py        # Peer class
+│   ├── discovery.py   # Discovery service
+│   ├── fileservice.py # File operations
+│   └── cli.py         # CLI commands
+├── tests/             # Unit tests
+└── spec.md            # Technical spec
+```
+
+## Naming Conventions
+- Files: lowercase_with_underscores.py
+- Classes: PascalCase
+- Functions: snake_case
+- Constants: UPPER_CASE
+
+## Import Order
+1. Standard library
+2. Third-party packages
+3. Local modules
+```
+
+---
+
+### Custom Steering Files
+
+Create specialized files for specific domains:
+
+### 4. **api-standards.md** - API Conventions
+```markdown
+# API Standards
+
+## Protocol Messages
+All messages use JSON format:
+```json
+{"type": "command", "data": {...}}
+```
+
+## Error Handling
+- Network errors: Retry 3 times with exponential backoff
+- Timeouts: 5 seconds for control, 30 seconds for transfers
+- Always log errors with context
+```
+
+### 5. **testing-standards.md** - Testing Approach
+```markdown
+# Testing Standards
+
+## Unit Tests
+- One test file per module: test_peer.py
+- Use pytest fixtures for setup
+- Mock network calls
+- Aim for 80% coverage
+
+## Integration Tests
+- Test peer discovery end-to-end
+- Test file transfers between real peers
+- Use temporary directories for test files
+```
+
+### 6. **code-conventions.md** - Code Style
+```markdown
+# Code Conventions
+
+## Type Hints
+Always use type hints:
+```python
+def download_file(peer: Peer, filename: str) -> bool:
+    pass
+```
+
+## Error Messages
+Be specific and actionable:
+❌ "Error occurred"
+✅ "Failed to connect to peer 192.168.1.100:5001 - connection refused"
+
+## Logging
+Use structured logging:
+```python
+logger.info("peer_discovered", peer_id=peer.id, ip=peer.ip)
+```
+```
+
+### 7. **security-policies.md** - Security Guidelines
+```markdown
+# Security Policies
+
+## Network Security
+- Validate all incoming JSON messages
+- Limit file paths to shared directory only
+- Reject absolute paths in file requests
+- Set max file size: 1GB
+
+## Input Validation
+- Sanitize all user inputs
+- Validate peer IDs are valid UUIDs
+- Check file names for path traversal attempts
+```
+
+---
+
+## Additional Reference Files (Not Auto-loaded)
+
+### **spec.md** - Technical Specification ⭐ MOST IMPORTANT
 The single most important file. Defines:
 - Architecture and components
 - Data structures and APIs
@@ -46,7 +227,70 @@ High-level description for humans and AI:
 - Key features
 - Setup instructions
 
-### 3. **.kiro/settings/lsp.json** - Code Intelligence (Optional)
+### 3. **tasks.md** - Development Checklist
+Track what needs to be built:
+```markdown
+# Tasks
+- [ ] Implement Peer class
+- [ ] Create discovery service
+- [ ] Add CLI commands
+```
+
+**Usage**: "Complete the next task" or "Implement all core features from tasks.md"
+
+### 4. **architecture.md** - System Design
+Explain how components interact with diagrams and data flows.
+
+### 5. **requirements.md** - Functional Requirements
+Define what the system should do (FR) and quality attributes (NFR).
+
+### 6. **decisions.md** - Architecture Decision Records (ADR)
+Document why you made certain technical choices.
+
+### 7. **api.md** - Interface Definitions
+Document classes, methods, and CLI commands.
+
+### 8. **constraints.md** - Limitations and Boundaries
+Define what's in/out of scope, technical and business constraints.
+
+### 9. **examples.md** - Usage Examples
+Show how to use the software with real commands and outputs.
+
+### 10. **testing.md** - Test Strategy
+Define unit tests, integration tests, and test scenarios.
+
+---
+
+## Setting Up Steering
+
+### For This Project (Workspace)
+```bash
+cd /your/project
+mkdir -p .kiro/steering
+# Create your steering files
+touch .kiro/steering/product.md
+touch .kiro/steering/tech.md
+touch .kiro/steering/structure.md
+```
+
+### For All Projects (Global)
+```bash
+mkdir -p ~/.kiro/steering
+# Create global conventions
+touch ~/.kiro/steering/code-style.md
+touch ~/.kiro/steering/security.md
+```
+
+### Using AGENTS.md Standard
+Kiro also supports the [AGENTS.md](https://agents.md/) standard:
+- Place `AGENTS.md` in project root or `~/.kiro/steering/`
+- Always included automatically
+- Compatible with other AI tools
+
+---
+
+## Code Intelligence with LSP
+
 Enable semantic code understanding:
 ```bash
 cd /your/project
@@ -54,14 +298,95 @@ kiro-cli chat
 # In chat: /code init
 ```
 
-This creates LSP configuration for:
+Creates `.kiro/settings/lsp.json` for:
 - Symbol search (find functions/classes)
 - Go to definition
 - Find references
 - Rename refactoring
 - Diagnostics
 
-**Supported languages**: TypeScript, Python, Rust, Go, Java, Ruby, C/C++
+**Supported**: TypeScript, Python, Rust, Go, Java, Ruby, C/C++
+
+---
+
+## How Steering Works
+
+### Automatic Loading
+Steering files in `.kiro/steering/` are loaded in every chat:
+```
+You: "Create the Peer class"
+Kiro: [Reads tech.md, structure.md, code-conventions.md]
+      [Creates src/peer.py following your standards]
+```
+
+### No Repetition Needed
+```
+❌ Before: "Create a Peer class using Python 3.9+, with type hints, 
+           in src/peer.py, following PascalCase naming..."
+
+✅ With Steering: "Create the Peer class"
+   [Kiro already knows all your conventions]
+```
+
+### Consistent Results
+Every developer on your team gets the same code style and patterns.
+
+---
+
+## Best Practices
+
+### Keep Files Focused
+One domain per file:
+- ✅ `api-rest-conventions.md`
+- ✅ `testing-unit-patterns.md`  
+- ❌ `everything.md`
+
+### Include Context
+Explain WHY, not just WHAT:
+```markdown
+## Use Click for CLI
+We chose Click over argparse because:
+- Better help text formatting
+- Automatic type conversion
+- Cleaner command grouping
+```
+
+### Provide Examples
+Show code snippets:
+```markdown
+## Error Handling Pattern
+```python
+try:
+    result = risky_operation()
+except NetworkError as e:
+    logger.error("network_failure", error=str(e))
+    return None
+```
+```
+
+### Security First
+❌ Never include:
+- API keys
+- Passwords
+- Tokens
+- Sensitive data
+
+### Maintain Regularly
+- Review during sprint planning
+- Update when architecture changes
+- Treat like code (require reviews)
+
+---
+
+📁 **See `examples/context-files.md` for detailed examples of each file type with real content.**
+
+---
+
+## References
+
+Content was rephrased for compliance with licensing restrictions.
+
+[1] Steering - Kiro CLI Documentation - https://kiro.dev/docs/cli/steering/
 
 ## How to Work with Kiro CLI
 
